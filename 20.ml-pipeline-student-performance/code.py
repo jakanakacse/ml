@@ -1,8 +1,6 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import MinMaxScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
@@ -19,10 +17,16 @@ data = {
 }
 
 df = pd.DataFrame(data)
+df = df.fillna(df.mean())
+
 X = df.drop(columns=["Passed"])
 y = df["Passed"]
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+
+scaler = MinMaxScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
 
 models = {
     "Logistic Regression": LogisticRegression(),
@@ -32,12 +36,7 @@ models = {
     "SVM": SVC()
 }
 
-for name, clf in models.items():
-    pipe = Pipeline([
-        ("imputer", SimpleImputer()),
-        ("scaler", StandardScaler()),
-        ("model", clf)
-    ])
-    pipe.fit(X_train, y_train)
-    y_pred = pipe.predict(X_test)
-    print(f"{name}: {accuracy_score(y_test, y_pred):.2f}")
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+    print(name, ":", accuracy_score(y_test, y_pred))
